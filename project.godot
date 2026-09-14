@@ -1,27 +1,19 @@
-; Módulo II — Laboratório de máquinas de estados
-; Versão verificada nesta revisão: Godot 4.7.2 (compatibilidade GL).
-
 config_version=5
 
 [application]
-
-config/name="Modulo II - Laboratorio de FSM"
-config/description="Laboratório de máquinas de estados finitas — ICAJD I"
-run/main_scene="res://scenes/lab_a_naive.tscn"
+config/name="FSM - Laboratorio"
+run/main_scene="res://cenas/jogo.tscn"
 config/features=PackedStringArray("4.2", "GL Compatibility")
 
 [display]
-
 window/size/viewport_width=1152
 window/size/viewport_height=648
 window/stretch/mode="canvas_items"
 
 [physics]
-
 common/physics_ticks_per_second=60
 
 [rendering]
-
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.96, 0.96, 0.96, 1)
+environment/defaults/default_clear_color=Color(0.97, 0.98, 0.99, 1)

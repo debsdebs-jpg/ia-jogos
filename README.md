@@ -1,95 +1,86 @@
-# Módulo II — Laboratório de máquinas de estados
+# Laboratório de FSM
 
-Encontro 2 de Inteligência Computacional Aplicada a Jogos Digitais I.
-Versão executada nesta revisão: **Godot 4.7.2**, renderizador GL Compatibility.
-O projeto usa recursos de Godot 4.x; versões anteriores não foram verificadas nesta revisão.
+Uma cena, quatro comportamentos e três formas de organizar a decisão.
+Versão verificada: Godot 4.7.2.
 
-## Começar pela pasta recebida
+## Começar
 
-Copie a pasta `modulo2-fsm-godot` fornecida pelo docente, incluindo a pasta oculta
-`.git`. Este material funciona localmente e não depende de um endereço GitHub.
-Abra o terminal dentro da pasta do projeto e crie sua branch de trabalho:
+Na pasta completa do projeto, incluindo `.git`:
 
 ```bash
-git switch -c meu-laboratorio starter
-godot --headless --path . --import
+git switch starter
+git switch -c minha-aula
 ```
 
-Na Godot, use **Import** e selecione `project.godot`. Espere a importação terminar.
-O comando `godot` precisa apontar para o executável instalado. No macOS desta revisão:
-`/Applications/Godot.app/Contents/MacOS/Godot`. No Windows, use o caminho do executável
-de console da sua instalação. Não cole um caminho que não existe na sua máquina.
+Importe `project.godot` na Godot e pressione F5. A cena principal é sempre
+`cenas/jogo.tscn`. A starter já executa a versão enum/match.
 
-**Bloco A:** abra `scenes/lab_a_naive.tscn` e pressione **F6**.
-Na `starter`, F5 também abre essa cena.
+## Onde trabalhar
 
-**Início do bloco B:** abra `scenes/main.tscn` e defina-a como cena principal
-em **Project > Project Settings > Application > Run > Main Scene**.
-Salve a configuração. A partir daí, F5 executa o trabalho de B/C.
-Para conferir sem alterar a configuração, rode `scenes/main.tscn` com F6.
+| Pasta | Uso |
+|---|---|
+| `aluno/` | Decisões e motor da FSM. Siga os passos de ROTEIRO.md. |
+| `apoio/` | Pronto: movimento, sensor, dano, cenário, aparência e teclado. |
+| `cenas/` | A árvore de nós do laboratório e a cena de verificação. |
+| `verificacao/` | Testes prontos. Não fazem parte da implementação do aluno. |
 
-**Controles:** setas movem o jogador. Na cena C, **F** causa 80 de dano ao guarda:
-ele foge com 20 de vida, recupera 6 pontos/s e volta a patrulhar ao chegar a 50.
-A tecla é um gatilho didático, não um sistema de combate do jogador.
+Em B, troque o script de `Guarda/Controle` por `aluno/maquina.gd`.
+Os quatro estados filhos já estão na starter. Em C, agrupe Perseguir e Atacar sob
+`Combate/Submaquina`. Não é necessário configurar outra cena principal.
 
-## Branches e etapas
+## Controles
 
-| Referência | Conteúdo | Verificador do motor/rota | Simulador da cena principal |
-|---|---|---|---|
-| `starter` | A pronta; TODOs de B/C | 6/13, falhas esperadas até implementar B | 17/17 na cena A |
-| `etapa-a-fsm-ingenua` | enum + match completo | 2/2; motor State ainda ausente | 17/17 |
-| `etapa-b-padrao-state` | FSM plana por objetos | 13/13 | 17/17 |
-| `etapa-c-hfsm` | HFSM, estado global e fuga | 13/13 | 22/22 |
-| `main` | Solução completa e documentação | 13/13 | 22/22 |
+Setas movem o jogador. 1 afasta o alvo, 2 o aproxima, 3 o coloca em alcance de ataque,
+4 o esconde atrás da parede. R reinicia. Os atalhos reposicionam os corpos e repõem a
+vida do jogador. A máquina continua escolhendo o estado.
 
-Os totais são os da distribuição, antes dos casos acrescentados pelo aluno.
-O ciclo comum é patrulha, perseguição, ataque com cadência e procura, seguido
-de retorno à patrulha. C acrescenta a fuga global como requisito próprio.
+## Etapas
 
-## Verificação
+| Referência | Conteúdo |
+|---|---|
+| `starter` | A pronta, nós de B preparados e funções para completar. |
+| `etapa-a-fsm-ingenua` | Etapa A completa, com os mesmos exercícios de B/C à frente. |
+| `etapa-b-padrao-state` | Quatro estados, com a desistência repetida em Perseguir/Atacar. |
+| `etapa-c-hfsm` | Combate reúne a desistência e reutiliza Maquina como submáquina. |
+| `main` | Solução C e material de apoio. |
 
-Todos os refs incluem os verificadores necessários para a sua etapa:
-
-```bash
-godot --headless --path . --import
-godot --headless --path . --script res://tests/run_tests.gd
-godot --headless --fixed-fps 60 --path . --script res://sim_scene.gd
-```
-
-O simulador usa a cena principal configurada. Para escolher explicitamente:
+As referências etapa-* são tags. Para retomar B sem perder uma tentativa:
 
 ```bash
-godot --headless --fixed-fps 60 --path . --script res://sim_scene.gd -- --scene=a
-godot --headless --fixed-fps 60 --path . --script res://sim_scene.gd -- --scene=main
-```
-
-`--scene=main` só vale a partir de B e na `starter` depois de completar os TODOs.
-Código de saída 0 significa aprovação, 1 significa falha. As falhas da `starter`
-são exercícios pendentes; não são erros de sintaxe e não devem ser escondidas.
-Completar somente `State.go()` não basta para aprovar o motor real.
-
-## Quando precisar retomar uma etapa
-
-Guarde seu trabalho antes de mudar de versão. Para retomar pela solução B:
-
-```bash
-git stash push -u -m "tentativa antes de retomar B"
+git stash push -u
 git switch -c retomada-b etapa-b-padrao-state
 ```
 
-Escolha outro nome se `retomada-b` já existir. A branch nova mantém seus próximos
-commits associados a um nome. A tentativa anterior continua guardada no stash.
-Pare a execução do jogo antes de trocar arquivos e espere a reimportação.
+Use outro nome se retomada-b já existir. Pare o jogo antes da troca.
 
-## Material de apoio
+## Verificação pronta
 
-- [ROTEIRO.md](docs/ROTEIRO.md): passos e marcos de verificação.
-- [SOLUCOES.md](docs/SOLUCOES.md): arquivos completos de B/C para consulta depois da tentativa.
-- [ARQUITETURA.md](docs/ARQUITETURA.md): decisões e limites do desenho.
-- [AVALIACAO.md](docs/AVALIACAO.md): entrega e pesos.
-- [tests/README.md](tests/README.md): cobertura e novos casos.
+Abra `cenas/verificar.tscn` e pressione **F6**. Aguarde cerca de trinta segundos.
+O verificador examina `cenas/jogo.tscn`: A aprova 12/12, B 20/20 e C 23/23.
+Se o resultado for A, o nó Controle ainda está usando o script enum.
+O jogo pode ser reiniciado com F5, sem mudar sua cena principal.
 
-Referências oficiais: [propriedades exportadas](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_exports.html#nodes) e [linha de comando](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html).
+Para o docente executar sem janela:
 
-Não versione `.godot/`. Os arquivos `.gd.uid` gerados pela Godot 4.4+ devem
-acompanhar os scripts no Git. Material educacional sob licença MIT, conforme LICENSE.
+```bash
+godot --headless --path . --import
+godot --headless --fixed-fps 60 --path . --script res://verificacao/executar.gd
+```
+
+No macOS desta revisão, o executável é `/Applications/Godot.app/Contents/MacOS/Godot`.
+Use esse caminho se godot não estiver no PATH. A física e o raycast são reais.
+O teste do motor usa Maquina, com estados de teste. O passo fixo ajuda a repetir estes
+casos, mas não garante determinismo de qualquer projeto ou plataforma.
+
+## Material
+
+- [Roteiro por slide](docs/ROTEIRO.md)
+- [Ações prontas](docs/ACOES_PRONTAS.md)
+- [Entrega](docs/AVALIACAO.md)
+
+A hierarquia usa uma referência direta à máquina, sem dicionário de registro,
+sinais de transição, pilha, estado global ou fuga. A decisão de perda de visão sai
+dos filhos e passa para Combate. O serviço sem_visao continua em um único arquivo
+pronto, inclusive em A/B: conte os locais da decisão, não a declaração do limiar.
+
+Não versione `.godot/`. Mantenha os arquivos `.gd.uid`. Licença MIT, conforme LICENSE.

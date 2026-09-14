@@ -1,0 +1,94 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://apoio/laboratorio.gd" id="1"]
+[ext_resource type="Script" path="res://apoio/cenario.gd" id="2"]
+[ext_resource type="Script" path="res://apoio/jogador.gd" id="3"]
+[ext_resource type="Script" path="res://apoio/guarda.gd" id="4"]
+[ext_resource type="Script" path="res://apoio/sensor.gd" id="5"]
+[ext_resource type="Script" path="res://apoio/aparencia.gd" id="6"]
+[ext_resource type="Script" path="res://aluno/controle_enum.gd" id="7"]
+
+[sub_resource type="CircleShape2D" id="guarda"]
+radius = 15.0
+[sub_resource type="CircleShape2D" id="jogador"]
+radius = 12.0
+
+[node name="Laboratorio" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Cenario" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Rota" type="Node2D" parent="."]
+
+[node name="P0" type="Marker2D" parent="Rota"]
+position = Vector2(160, 140)
+
+[node name="P1" type="Marker2D" parent="Rota"]
+position = Vector2(980, 140)
+
+[node name="P2" type="Marker2D" parent="Rota"]
+position = Vector2(980, 520)
+
+[node name="P3" type="Marker2D" parent="Rota"]
+position = Vector2(160, 520)
+
+[node name="Jogador" type="CharacterBody2D" parent="."]
+script = ExtResource("3")
+position = Vector2(480, 330)
+motion_mode = 1
+collision_layer = 2
+collision_mask = 1
+
+[node name="Colisao" type="CollisionShape2D" parent="Jogador"]
+shape = SubResource("jogador")
+
+[node name="Aparencia" type="Node2D" parent="Jogador"]
+script = ExtResource("6")
+e_jogador = true
+
+[node name="Rotulo" type="Label" parent="Jogador/Aparencia"]
+offset_left = -140.0
+offset_top = 24.0
+offset_right = 140.0
+offset_bottom = 49.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.12, 0.17, 0.23, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="Guarda" type="CharacterBody2D" parent="."]
+script = ExtResource("4")
+position = Vector2(160, 140)
+motion_mode = 1
+collision_layer = 4
+collision_mask = 1
+
+[node name="Colisao" type="CollisionShape2D" parent="Guarda"]
+shape = SubResource("guarda")
+
+[node name="Sensor" type="Node2D" parent="Guarda"]
+script = ExtResource("5")
+
+[node name="Aparencia" type="Node2D" parent="Guarda"]
+script = ExtResource("6")
+
+[node name="Rotulo" type="Label" parent="Guarda/Aparencia"]
+offset_left = -140.0
+offset_top = -45.0
+offset_right = 140.0
+offset_bottom = -20.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.12, 0.17, 0.23, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="Controle" type="Node" parent="Guarda"]
+script = ExtResource("7")
+
+[node name="Ajuda" type="Label" parent="."]
+offset_left = 48.0
+offset_top = 18.0
+offset_right = 1104.0
+offset_bottom = 62.0
+theme_override_colors/font_color = Color(0.12, 0.17, 0.23, 1)
+theme_override_font_sizes/font_size = 17
+text = "Setas: mover    1: distante    2: perto    3: alcance    4: parede    R: reiniciar"

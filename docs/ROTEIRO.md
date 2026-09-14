@@ -1,102 +1,426 @@
-# Roteiro autoinstrucional — 120 minutos
+# Roteiro da aula
 
-Use os slides como percurso e este texto para conferir comandos. O código completo
-dos arquivos que você deve preencher está em [SOLUCOES.md](SOLUCOES.md).
-Consulte a solução após tentar ou após dez minutos sem conseguir avançar.
+Uma cena principal: `cenas/jogo.tscn`. Use F5 durante a implementação.
 
-| Bloco | Slides | Tempo | Minutos desde o início |
-|---|---|---:|---|
-| A: abertura, execução e leitura | 1–8 | 20 min | 0–20 |
-| B: padrão State | 9–16 | 50 min | 20–70 |
-| C: hierarquia | 17–21 | 30 min | 70–100 |
-| D: verificar e entregar | 22–29 | 20 min | 100–120 |
+## 01. Sua cópia de trabalho
 
-A abertura está dentro do bloco A. Esta grade não inclui intervalo.
-Se houver pausa, redistribua o tempo ou reserve a comparação escrita para terminar em casa.
+**Local:** Terminal, dentro da pasta modulo2-fsm-godot
 
-## A — executar e ler
+1. Crie a branch da sua atividade.
 
-1. Copie a pasta fornecida com seu `.git`. No terminal dessa pasta, execute
-   `git switch -c meu-laboratorio starter`.
-2. Importe `project.godot` na Godot 4.7.2 e espere a importação.
-3. Abra `scenes/lab_a_naive.tscn` e use F6. Setas movem o jogador.
-4. Observe patrulha, perseguição, ataque e procura. A vida do jogador cai em
-   golpes de 8 a cada 0,8 s. Atrás de uma parede, o golpe não causa dano.
-5. Leia `src/naive/guard_naive.gd` e responda no README:
-   - Quais dados de comportamento persistem entre quadros? Separe-os da configuração.
-   - Em quais funções a regra de avistamento leva a PERSEGUIR? Onde se repete a desistência?
-   - Onde inserir um som uma vez por entrada em perseguição? Que duplicação isso exigiria?
-
-**Verifique:** `godot --headless --fixed-fps 60 --path . --script res://sim_scene.gd -- --scene=a`
-aprova 17 verificações. Os testes do motor na starter ainda falham, pois B não foi implementado.
-
-## B — quatro estados por objetos
-
-1. **Mude a cena principal:** em Project Settings, Application > Run > Main Scene,
-   selecione `scenes/main.tscn`. Salve. F5 passa a executar essa cena.
-2. Em `src/fsm/state.gd`, implemente `setup(context)` e `go(to)`. Mantenha os
-   métodos-base `enter/execute/exit` vazios com `pass` e preserve `path()`.
-3. Em `state_machine.gd`, complete `_register`, `change_to` e `_physics_process`.
-   Registre por nome em minúsculas, injete o contexto e conecte o sinal.
-   Na troca, execute `exit` antes de `enter`, atualize `previous` e emita `state_changed`.
-   A máquina avalia global, corrente e aplica `move_and_slide()` uma vez.
-4. Implemente `patrol_state.gd`, com índice persistente e destino `chase` ao ver o alvo.
-   Para testar só a patrulha, mantenha o jogador fora do alcance do sensor.
-5. Em `chase_state.gd` e `attack_state.gd`, escreva a mesma regra de desistência
-   após três segundos. Essa cópia é deliberada para comparação no bloco C.
-6. Complete `Attack.enter/execute/exit/_strike`. Preserve dano 8, intervalo 0,8 s,
-   pare a velocidade e só aplique o golpe se `sensor.can_see()` for verdadeiro.
-7. Em `search_state.gd`, salve a última posição vista e zere `_elapsed` no `enter`.
-   Reavistar pede `chase`; chegar a menos de 14 px ou esperar mais de 4 s pede
-   `patrol`; caso contrário, caminhe ao destino.
-8. Rode F5 e os dois verificadores. A solução B aprova 13 testes de motor/rota
-   e 17 de cena. Registre `git add -A` e `git commit -m "refactor(b): FSM por estados"`.
-
-**Se der errado:** confira a cena configurada antes de procurar defeitos no motor.
-O rótulo lê `active_path()` a cada quadro. Um rótulo parado pode indicar máquina
-sem transições ou cena errada. Cores alternando sugerem trocas repetidas ou cores
-conflitantes; repetir a mesma cor em `set_body_color` não gera oscilação.
-
-## C — superestado e fuga global
-
-1. Conte duas cópias da desistência em Chase/Attack. Uma regra repetida em n estados
-   custa n cópias; o limite n(n−1) refere-se ao total de arestas de uma FSM plana.
-2. Na cena `guard.tscn`, crie Combat sob StateMachine e anexe `combat_state.gd`.
-   Mova Chase e Attack para dentro de Combat.
-3. Implemente Combat conforme SOLUCOES: `setup`, `enter`, `execute`, `exit`, `path`,
-   `change_sub`, `_sub` e `_on_sub_transition`. `initial_substate` é
-   `StringName = &"chase"`, já declarado assim na starter corrigida.
-4. No começo de `Combat.execute`, peça Search se o tempo sem visão excedeu 3 s.
-   Só depois delegue ao subestado. Apague essa condição de Chase e Attack.
-5. Em Patrol e Search, troque o destino `chase` por `combat`.
-6. Crie Flee e Global, irmãos de Combat, e anexe os scripts correspondentes.
-   Complete ambos pelos exemplos em SOLUCOES. Global pede Flee com vida positiva
-   e até 30%. Flee acumula frações de recuperação e retorna a Patrol com 50%.
-   Mantenha os nomes padrão `initial_state=patrol` e `global_state=global`.
-7. Rode F5. Pressione F: a vida do guarda cai de 100 para 20. Confirme entrada em
-   Flee e retorno depois de cerca de cinco segundos de recuperação.
-8. Crie um Node Recuar dentro de Combat, com script que estende State e se afasta
-   do alvo. Para ativá-lo no experimento, selecione Combat no Inspector e mude
-   Initial Substate para `recuar`. Rode, aproxime o jogador e depois esconda-o.
-   Confira `Combat/Recuar` seguido de `Search`. A regra comum recebe **zero edições
-   adicionais**. Criar o script, o nó e configurar a ativação continuam sendo trabalho.
-9. Depois da demonstração, restaure Initial Substate para `chase` e salve.
-   A cena de referência e o simulador do ciclo pressupõem essa entrada padrão.
-10. Os dois comandos abaixo devem aprovar 13 e 22 verificações. Registre o commit C.
-
-## D — verificar, comparar e entregar
-
-```bash
-godot --headless --path . --import
-godot --headless --path . --script res://tests/run_tests.gd
-godot --headless --fixed-fps 60 --path . --script res://sim_scene.gd
+```
+git switch starter
+git switch -c minha-aula
 ```
 
-1. Acrescente **um caso no verificador de motor/rota e um no simulador**.
-   Sugestões e critérios estão em `tests/README.md`.
-2. Compare o custo de modificar a regra comum: 2 locais em B, 1 em C; acrescentar
-   Recuar exige 0 novas cópias da regra em C. Separe isso do custo total da nova função.
-3. Explique também quando enum/match seria suficiente: poucos estados estáveis,
-   como uma porta ou interruptor, podem justificar a implementação direta.
-4. Verifique os commits por etapa e entregue o repositório local completo ou a URL
-   definida pelo docente. Não há URL de hospedagem pré-configurada neste material.
+**Confira:** minha-aula parte da starter, com a etapa A pronta.
+
+## 02. Importação do projeto
+
+**Local:** Godot, gerenciador de projetos
+
+1. Clique em Import e selecione project.godot.
+2. Abra o projeto e aguarde a importação.
+
+**Confira:** A pasta aluno/ aparece no painel FileSystem.
+
+## 03. Cena em execução
+
+**Local:** Editor da Godot
+
+1. Pressione F5.
+2. No jogo, experimente as teclas 2, 3 e 4.
+
+**Confira:** 2 aproxima o alvo. 3 permite o ataque. 4 coloca uma parede.
+
+## 04. Arquivos do aluno
+
+**Local:** Painel FileSystem
+
+1. Abra a pasta aluno/.
+2. Localize as pastas apoio/ e verificacao/.
+
+**Confira:** Você editará decisões em aluno/. O restante está pronto.
+
+## 05. Enum e match
+
+**Local:** aluno/controle_enum.gd
+
+1. Leia atualizar(delta).
+2. Localize os quatro ramos do match.
+
+```gdscript
+enum Estado { PATRULHAR, PERSEGUIR, ATACAR, PROCURAR }
+var estado := Estado.PATRULHAR
+
+func atualizar(delta: float) -> void:
+    match estado:
+        Estado.PATRULHAR:
+            guarda.patrulhar()
+            if guarda.viu_jogador():
+                estado = Estado.PERSEGUIR
+```
+
+**Confira:** Cada ramo decide o que fazer no estado atual.
+
+## 06. A decisão repetida
+
+**Local:** aluno/controle_enum.gd, ramos PERSEGUIR e ATACAR
+
+1. Localize guarda.sem_visao() nos dois ramos.
+
+```gdscript
+if guarda.sem_visao():
+    guarda.iniciar_procura()
+    estado = Estado.PROCURAR
+```
+
+**Confira:** Os dois estados decidem quando começar a procura.
+
+## 07. Controle por estados
+
+**Local:** cenas/jogo.tscn, nó Guarda/Controle
+
+1. No Inspector, troque Script por aluno/maquina.gd.
+2. Salve a cena.
+
+**Confira:** O mesmo nó passará a usar os estados filhos.
+
+## 08. O contrato Estado
+
+**Local:** aluno/estado.gd
+
+1. Leia os dois campos e os três métodos.
+
+```gdscript
+var guarda: Guarda
+var maquina: Node
+
+func entrar() -> void:
+    pass
+func atualizar(_delta: float) -> void:
+    pass
+func sair() -> void:
+    pass
+```
+
+**Confira:** guarda oferece ações. maquina realiza as trocas.
+
+## 09. Registro dos estados
+
+**Local:** aluno/maquina.gd, função iniciar
+
+1. Substitua a função iniciar pelo trecho abaixo.
+
+```gdscript
+func iniciar(contexto: Guarda, primeiro: String = "Patrulhar") -> void:
+    for estado in get_children():
+        estado.guarda = contexto
+        estado.maquina = self
+    trocar(primeiro)
+```
+
+**Confira:** Cada filho recebe o guarda e a máquina.
+
+## 10. Troca de estado
+
+**Local:** aluno/maquina.gd, função trocar
+
+1. Substitua a função trocar pelo trecho abaixo.
+
+```gdscript
+func trocar(nome: String) -> void:
+    var proximo: Estado = get_node(nome)
+    if proximo == atual:
+        return
+    if atual != null:
+        atual.sair()
+    atual = proximo
+    atual.entrar()
+```
+
+**Confira:** A saída acontece antes da entrada no próximo estado.
+
+## 11. Atualização por quadro
+
+**Local:** aluno/maquina.gd, função atualizar
+
+1. Substitua a função atualizar pelo trecho abaixo.
+
+```gdscript
+func atualizar(delta: float) -> void:
+    if atual != null:
+        atual.atualizar(delta)
+```
+
+**Confira:** O motor chama apenas o estado atual.
+
+## 12. Estado Patrulhar
+
+**Local:** aluno/patrulhar.gd, função atualizar
+
+1. Substitua a função atualizar pelo trecho abaixo.
+
+```gdscript
+func atualizar(_delta: float) -> void:
+    if guarda.viu_jogador():
+        maquina.trocar("Perseguir")
+        return
+    guarda.patrulhar()
+```
+
+**Confira:** O guarda segue a rota até ver o jogador.
+
+## 13. Patrulha em execução
+
+**Local:** Editor da Godot e janela do jogo
+
+1. Execute com F5. No jogo, pressione 1.
+
+**Confira:** O guarda percorre a rota e mostra Patrulhar.
+
+## 14. Estado Perseguir
+
+**Local:** aluno/perseguir.gd, função atualizar
+
+1. Substitua a função atualizar pelo trecho abaixo.
+
+```gdscript
+func atualizar(_delta: float) -> void:
+    if guarda.sem_visao():
+        maquina.trocar("Procurar")
+        return
+    if guarda.perto_do_jogador():
+        maquina.trocar("Atacar")
+        return
+    guarda.perseguir()
+```
+
+**Confira:** Sem visão ele procura. Perto do jogador ele ataca.
+
+## 15. Entrada no ataque
+
+**Local:** aluno/atacar.gd, função entrar
+
+1. Substitua a função entrar pelo trecho abaixo.
+
+```gdscript
+func entrar() -> void:
+    guarda.preparar_ataque()
+```
+
+**Confira:** A recarga começa pronta quando o ataque começa.
+
+## 16. Ataque por quadro
+
+**Local:** aluno/atacar.gd, função atualizar
+
+1. Substitua a função atualizar pelo trecho abaixo.
+
+```gdscript
+func atualizar(delta: float) -> void:
+    if guarda.sem_visao():
+        maquina.trocar("Procurar")
+        return
+    if not guarda.perto_do_jogador():
+        maquina.trocar("Perseguir")
+        return
+    guarda.atacar(delta)
+```
+
+**Confira:** O guarda para e golpeia enquanto o jogador está perto.
+
+## 17. Entrada na procura
+
+**Local:** aluno/procurar.gd, função entrar
+
+1. Substitua a função entrar pelo trecho abaixo.
+
+```gdscript
+func entrar() -> void:
+    guarda.iniciar_procura()
+```
+
+**Confira:** A procura guarda o último local onde o jogador foi visto.
+
+## 18. Procura por quadro
+
+**Local:** aluno/procurar.gd, função atualizar
+
+1. Substitua a função atualizar pelo trecho abaixo.
+
+```gdscript
+func atualizar(delta: float) -> void:
+    if guarda.viu_jogador():
+        maquina.trocar("Perseguir")
+        return
+    if guarda.procura_terminou():
+        maquina.trocar("Patrulhar")
+        return
+    guarda.procurar(delta)
+```
+
+**Confira:** Reavistar leva a Perseguir. Terminar leva a Patrulhar.
+
+## 19. Etapa B em execução
+
+**Local:** Editor da Godot e janela do jogo
+
+1. Execute com F5. No jogo, pressione 2.
+2. Pressione 3 quando aparecer Perseguir.
+
+**Confira:** O rótulo muda para Atacar e a vida começa a cair.
+
+## 20. Ataque bloqueado pela parede
+
+**Local:** Jogo, durante Atacar
+
+1. Pressione 4 e aguarde três segundos.
+
+**Confira:** A vida fica em 100. O estado muda para Procurar.
+
+## 21. Salvar a etapa B
+
+**Local:** Terminal, dentro da pasta do projeto
+
+1. Registre sua implementação.
+
+```
+git add -A
+git commit -m "Etapa B: estados"
+```
+
+**Confira:** Seu histórico contém um ponto de retorno para B.
+
+## 22. O nó Combate
+
+**Local:** cenas/jogo.tscn, dentro de Guarda/Controle
+
+1. Crie um Node chamado Combate.
+2. Anexe aluno/combate.gd.
+
+**Confira:** Combate será um estado da máquina principal.
+
+## 23. A máquina dentro de Combate
+
+**Local:** cenas/jogo.tscn, dentro de Guarda/Controle/Combate
+
+1. Crie um Node chamado Submaquina.
+2. Anexe aluno/maquina.gd.
+
+**Confira:** A hierarquia reutiliza o mesmo motor.
+
+## 24. Os filhos de Submaquina
+
+**Local:** Árvore da cena cenas/jogo.tscn
+
+1. Mova Perseguir e Atacar para dentro de Submaquina.
+2. Salve a cena.
+
+```
+Controle
+    Patrulhar
+    Procurar
+    Combate
+        Submaquina
+            Perseguir
+            Atacar
+```
+
+**Confira:** A árvore deve ficar como esta.
+
+## 25. Entrada e saída de Combate
+
+**Local:** aluno/combate.gd, funções entrar e sair
+
+1. Substitua as duas funções pelos trechos abaixo.
+
+```gdscript
+func entrar() -> void:
+    submaquina.iniciar(guarda, "Perseguir")
+
+func sair() -> void:
+    submaquina.parar()
+```
+
+**Confira:** Entrar inicia Perseguir. Sair encerra o filho atual.
+
+## 26. A regra comum de combate
+
+**Local:** aluno/combate.gd, função atualizar
+
+1. Substitua a função atualizar pelo trecho abaixo.
+
+```gdscript
+func atualizar(delta: float) -> void:
+    if guarda.sem_visao():
+        maquina.trocar("Procurar")
+        return
+    submaquina.atualizar(delta)
+```
+
+**Confira:** Combate verifica a perda de visão antes de atualizar o filho.
+
+## 27. O destino passa a ser Combate
+
+**Local:** aluno/patrulhar.gd e aluno/procurar.gd
+
+1. Nos dois arquivos, troque o destino Perseguir por Combate.
+
+```gdscript
+maquina.trocar("Combate")
+```
+
+**Confira:** O combate começa por Perseguir dentro da submáquina.
+
+## 28. A repetição sai dos filhos
+
+**Local:** aluno/perseguir.gd e aluno/atacar.gd
+
+1. Apague o bloco abaixo dos dois arquivos.
+
+```gdscript
+if guarda.sem_visao():
+    maquina.trocar("Procurar")
+    return
+```
+
+**Confira:** A decisão de sair por perda de visão existe só em Combate.
+
+## 29. Hierarquia em execução
+
+**Local:** Editor da Godot e janela do jogo
+
+1. Execute com F5. Aperte 2; ao ver Perseguir, aperte 4.
+2. Repita com 3, Atacar e 4. Aguarde 3 s em cada teste.
+
+**Confira:** Perseguir e Atacar recebem a mesma saída para Procurar.
+
+## 30. Verificação pronta
+
+**Local:** cenas/verificar.tscn
+
+1. Abra a cena e pressione F6.
+
+**Confira:** Etapa C deve terminar com 23/23 verificações.
+
+## 31. Comparação da decisão
+
+**Local:** Crie docs/RESPOSTA.md
+
+1. Explique onde a decisão de sair por perda de visão aparece em B e em C.
+
+**Confira:** B tem dois locais. C tem um, no estado Combate.
+
+## 32. Entrega da atividade
+
+**Local:** Terminal, dentro da pasta do projeto
+
+1. Registre a etapa C e sua resposta.
+
+```
+git add -A
+git commit -m "Etapa C: hierarquia"
+```
+
+**Confira:** Entregue a pasta do repositório ou a URL indicada pelo docente.
