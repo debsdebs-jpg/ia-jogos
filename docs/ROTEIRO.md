@@ -1,53 +1,85 @@
 # Roteiro da aula
 
-Uma cena principal: `cenas/jogo.tscn`. Use F5 durante a implementação.
+Trinta e dois passos, na ordem dos slides. Cada passo diz **onde** mexer,
+**o que** fazer e **como confirmar** que deu certo.
 
-## 01. Sua cópia de trabalho
+A cena principal é sempre `cenas/jogo.tscn`. Use F5 para rodar.
+Você só edita arquivos de `aluno/`. Tudo em `apoio/` e `verificacao/` está pronto.
 
-**Local:** Terminal, dentro da pasta modulo2-fsm-godot
+| Bloco | Passos | O que acontece |
+|---|---|---|
+| Preparação | 01–04 | Sua branch, o projeto aberto, o jogo rodando |
+| A · A FSM que já funciona | 05–06 | Ler o `enum` + `match` e contar as repetições |
+| B · Um objeto por estado | 07–21 | Motor de três funções e quatro estados |
+| C · Hierarquia | 22–29 | Super-estado Combate e a transição herdada |
+| Entrega | 30–32 | Verificador, comparação escrita e commits |
 
-1. Crie a branch da sua atividade.
+---
+
+# Preparação · passos 01 a 04
+
+## 01 · Sua cópia de trabalho
+**Onde:** Terminal, dentro da pasta `modulo2-fsm-godot`
+
+A branch `starter` é o ponto de partida de todo mundo. Trabalhe numa branch
+sua para poder errar sem medo e voltar quando quiser.
+
+**Faça:**
 
 ```
 git switch starter
 git switch -c minha-aula
 ```
 
-**Confira:** minha-aula parte da starter, com a etapa A pronta.
+**Confira:** `git status` responde "On branch minha-aula".
 
-## 02. Importação do projeto
+## 02 · Importação do projeto
+**Onde:** Godot, gerenciador de projetos
 
-**Local:** Godot, gerenciador de projetos
+**Faça:** clique em *Import*, selecione `project.godot`, abra e aguarde a
+importação terminar.
 
-1. Clique em Import e selecione project.godot.
-2. Abra o projeto e aguarde a importação.
+**Confira:** a pasta `aluno/` aparece no painel *FileSystem*.
+Se aparecerem erros do tipo "Could not find type", a importação ainda não
+acabou — feche e abra o projeto.
 
-**Confira:** A pasta aluno/ aparece no painel FileSystem.
+## 03 · Cena em execução
+**Onde:** Editor da Godot
 
-## 03. Cena em execução
+O bloco A já está implementado: o jogo funciona antes de você escrever
+qualquer linha. É esse comportamento que os blocos B e C vão reproduzir.
 
-**Local:** Editor da Godot
+**Faça:** pressione F5. Na janela do jogo, experimente as teclas 2, 3 e 4.
 
-1. Pressione F5.
-2. No jogo, experimente as teclas 2, 3 e 4.
+**Confira:** o círculo sobre o guarda muda de cor e o rótulo muda de nome.
+Verde patrulha, âmbar persegue, vermelho ataca, roxo procura.
 
-**Confira:** 2 aproxima o alvo. 3 permite o ataque. 4 coloca uma parede.
+## 04 · Arquivos do aluno
+**Onde:** Painel *FileSystem*
 
-## 04. Arquivos do aluno
+**Faça:** abra `aluno/` e olhe também `apoio/` e `verificacao/`.
 
-**Local:** Painel FileSystem
+**Confira:** `aluno/` tem oito arquivos e é a única pasta que você edita.
+`apoio/` tem o movimento, o sensor, o dano e a aparência — nada ali escolhe
+estado. `verificacao/` corrige o seu trabalho.
 
-1. Abra a pasta aluno/.
-2. Localize as pastas apoio/ e verificacao/.
+---
 
-**Confira:** Você editará decisões em aluno/. O restante está pronto.
+# Bloco A · A FSM que já funciona · passos 05 a 06
 
-## 05. Enum e match
+Ler antes de escrever. O bloco A resolve o problema inteiro num arquivo só,
+e faz isso bem — enquanto forem quatro estados.
 
-**Local:** aluno/controle_enum.gd
+**Ao fim do bloco:** você sabe dizer em quantos lugares a regra "perdi a
+visão, vou procurar" está escrita.
 
-1. Leia atualizar(delta).
-2. Localize os quatro ramos do match.
+## 05 · Enum e match
+**Onde:** `aluno/controle_enum.gd`
+
+Um `enum` guarda qual é o estado atual e um `match` escolhe o ramo a executar.
+Cada ramo faz duas coisas: a ação do estado e a decisão da próxima transição.
+
+**Faça:** leia `atualizar(delta)` inteira e identifique os quatro ramos.
 
 ```gdscript
 enum Estado { PATRULHAR, PERSEGUIR, ATACAR, PROCURAR }
@@ -61,13 +93,15 @@ func atualizar(delta: float) -> void:
                 estado = Estado.PERSEGUIR
 ```
 
-**Confira:** Cada ramo decide o que fazer no estado atual.
+**Confira:** você consegue apontar, em cada ramo, qual linha é ação e qual
+linha é transição.
 
-## 06. A decisão repetida
+## 06 · A decisão repetida
+**Onde:** `aluno/controle_enum.gd`, ramos `PERSEGUIR` e `ATACAR`
 
-**Local:** aluno/controle_enum.gd, ramos PERSEGUIR e ATACAR
+Este é o número que a aula inteira persegue. Anote-o.
 
-1. Localize guarda.sem_visao() nos dois ramos.
+**Faça:** localize `guarda.sem_visao()` e conte em quantos ramos ele aparece.
 
 ```gdscript
 if guarda.sem_visao():
@@ -75,22 +109,44 @@ if guarda.sem_visao():
     estado = Estado.PROCURAR
 ```
 
-**Confira:** Os dois estados decidem quando começar a procura.
+**Confira:** dois ramos. Acrescentar um quinto estado de combate somaria um
+terceiro lugar para manter em sincronia. É o custo que o bloco C elimina.
 
-## 07. Controle por estados
+---
 
-**Local:** cenas/jogo.tscn, nó Guarda/Controle
+# Bloco B · Um objeto por estado · passos 07 a 21
 
-1. No Inspector, troque Script por aluno/maquina.gd.
-2. Salve a cena.
+Cada estado vira um arquivo e um nó filho; a máquina vira um motor de três
+funções. O jogo deve terminar o bloco fazendo exatamente o mesmo que fazia
+no bloco A.
 
-**Confira:** O mesmo nó passará a usar os estados filhos.
+**Ao fim do bloco:** ciclo completo funcionando com quatro nós filhos — e a
+regra de perda de visão ainda escrita em dois lugares.
 
-## 08. O contrato Estado
+## 07 · Controle por estados
+**Onde:** `cenas/jogo.tscn`, nó `Guarda/Controle`
 
-**Local:** aluno/estado.gd
+O nó é o mesmo; troca-se o script que ele executa. Os quatro estados filhos
+já estão na cena, esperando.
 
-1. Leia os dois campos e os três métodos.
+**Faça:** no Inspector, troque *Script* por `aluno/maquina.gd` e salve a cena.
+
+**Confira:** os filhos `Patrulhar`, `Perseguir`, `Atacar` e `Procurar`
+aparecem sob `Controle`.
+
+> A partir daqui e até o passo 11, o guarda fica parado e o rótulo mostra
+> "Sem estado". É esperado: o motor ainda está vazio.
+
+## 08 · O contrato Estado
+**Onde:** `aluno/estado.gd`
+
+Todo estado herda estes dois campos e estes três métodos. Saber em qual dos
+três escrever é metade do exercício: `entrar` roda uma vez, `atualizar` roda
+a cada quadro, `sair` roda uma vez.
+
+**Faça:** leia o arquivo inteiro. Não há nada a escrever nele.
+
+`guarda` são as ações prontas; `maquina` é quem faz as trocas.
 
 ```gdscript
 var guarda: Guarda
@@ -98,19 +154,25 @@ var maquina: Node
 
 func entrar() -> void:
     pass
+
 func atualizar(_delta: float) -> void:
     pass
+
 func sair() -> void:
     pass
 ```
 
-**Confira:** guarda oferece ações. maquina realiza as trocas.
+**Confira:** você sabe dizer por que `guarda.preparar_ataque()` vai em
+`entrar()` e não em `atualizar()`.
 
-## 09. Registro dos estados
+## 09 · Registro dos estados
+**Onde:** `aluno/maquina.gd`, função `iniciar`
 
-**Local:** aluno/maquina.gd, função iniciar
+Cada estado precisa saber quem é o guarda e a quem pedir a troca. Quem
+entrega isso é a máquina, uma vez só, no começo.
 
-1. Substitua a função iniciar pelo trecho abaixo.
+**Faça:** percorra os nós filhos, atribua `guarda` e `maquina` em cada um e
+entre no estado `primeiro`.
 
 ```gdscript
 func iniciar(contexto: Guarda, primeiro: String = "Patrulhar") -> void:
@@ -120,13 +182,17 @@ func iniciar(contexto: Guarda, primeiro: String = "Patrulhar") -> void:
     trocar(primeiro)
 ```
 
-**Confira:** Cada filho recebe o guarda e a máquina.
+**Confira:** `self` é a própria máquina — é assim que o filho consegue pedir
+`maquina.trocar(...)` de volta.
 
-## 10. Troca de estado
+## 10 · Troca de estado
+**Onde:** `aluno/maquina.gd`, função `trocar`
 
-**Local:** aluno/maquina.gd, função trocar
+Toda troca do laboratório passa por esta função. Se `sair()` viesse depois de
+`entrar()`, o estado novo seria desmontado pelo antigo.
 
-1. Substitua a função trocar pelo trecho abaixo.
+**Faça:** ache o filho pelo nome; se já for o atual, não faça nada; senão,
+`sair()` do atual antes de `entrar()` no novo.
 
 ```gdscript
 func trocar(nome: String) -> void:
@@ -139,13 +205,13 @@ func trocar(nome: String) -> void:
     atual.entrar()
 ```
 
-**Confira:** A saída acontece antes da entrada no próximo estado.
+**Confira:** `nome` é o nome do nó na cena. Errar a grafia dá erro de nó não
+encontrado, não comportamento estranho.
 
-## 11. Atualização por quadro
+## 11 · Atualização por quadro
+**Onde:** `aluno/maquina.gd`, função `atualizar`
 
-**Local:** aluno/maquina.gd, função atualizar
-
-1. Substitua a função atualizar pelo trecho abaixo.
+**Faça:** atualize somente o estado atual.
 
 ```gdscript
 func atualizar(delta: float) -> void:
@@ -153,13 +219,16 @@ func atualizar(delta: float) -> void:
         atual.atualizar(delta)
 ```
 
-**Confira:** O motor chama apenas o estado atual.
+**Confira:** os outros três estados não rodam. É essa a economia da máquina
+de estados — e a razão de um estado não precisar checar se está ativo.
 
-## 12. Estado Patrulhar
+## 12 · Estado Patrulhar
+**Onde:** `aluno/patrulhar.gd`, função `atualizar`
 
-**Local:** aluno/patrulhar.gd, função atualizar
+Primeiro decidir, depois agir. Com `return` após a troca, o estado antigo não
+executa mais nada no quadro em que já trocou.
 
-1. Substitua a função atualizar pelo trecho abaixo.
+**Faça:** se viu o jogador, troque para `Perseguir` e saia; senão, patrulhe.
 
 ```gdscript
 func atualizar(_delta: float) -> void:
@@ -169,21 +238,25 @@ func atualizar(_delta: float) -> void:
     guarda.patrulhar()
 ```
 
-**Confira:** O guarda segue a rota até ver o jogador.
+**Confira:** o arquivo tem cinco linhas. Todo estado deste laboratório tem
+esse tamanho — a lógica de mundo está em `apoio/`.
 
-## 13. Patrulha em execução
+## 13 · Patrulha em execução
+**Onde:** Editor da Godot e janela do jogo
 
-**Local:** Editor da Godot e janela do jogo
+**Faça:** rode com F5 e pressione 1 para afastar o jogador.
 
-1. Execute com F5. No jogo, pressione 1.
+**Confira:** o guarda dá a volta completa na rota e o rótulo mostra
+"Patrulhar". Se ficar parado, revise os passos 09 a 11.
 
-**Confira:** O guarda percorre a rota e mostra Patrulhar.
+## 14 · Estado Perseguir
+**Onde:** `aluno/perseguir.gd`, função `atualizar`
 
-## 14. Estado Perseguir
+Três resultados possíveis, testados em ordem. A primeira saída é a que o
+bloco C vai eliminar — repare nela.
 
-**Local:** aluno/perseguir.gd, função atualizar
-
-1. Substitua a função atualizar pelo trecho abaixo.
+**Faça:** sem visão vai para `Procurar`; perto do jogador vai para `Atacar`;
+nenhum dos dois, persegue.
 
 ```gdscript
 func atualizar(_delta: float) -> void:
@@ -196,26 +269,29 @@ func atualizar(_delta: float) -> void:
     guarda.perseguir()
 ```
 
-**Confira:** Sem visão ele procura. Perto do jogador ele ataca.
+**Confira:** a ordem importa. Se a checagem de proximidade viesse primeiro, o
+guarda atacaria um jogador que já sumiu atrás da parede.
 
-## 15. Entrada no ataque
+## 15 · Entrada no ataque
+**Onde:** `aluno/atacar.gd`, função `entrar`
 
-**Local:** aluno/atacar.gd, função entrar
-
-1. Substitua a função entrar pelo trecho abaixo.
+**Faça:** deixe a recarga pronta.
 
 ```gdscript
 func entrar() -> void:
     guarda.preparar_ataque()
 ```
 
-**Confira:** A recarga começa pronta quando o ataque começa.
+**Confira:** em `entrar()`, porque é uma vez só. Em `atualizar()` a recarga
+zeraria a cada quadro e o guarda nunca golpearia.
 
-## 16. Ataque por quadro
+## 16 · Ataque por quadro
+**Onde:** `aluno/atacar.gd`, função `atualizar`
 
-**Local:** aluno/atacar.gd, função atualizar
+Mesma forma do passo 14, e a mesma primeira saída — escrita de novo.
 
-1. Substitua a função atualizar pelo trecho abaixo.
+**Faça:** sem visão vai para `Procurar`; jogador longe volta para `Perseguir`;
+nenhum dos dois, golpeia.
 
 ```gdscript
 func atualizar(delta: float) -> void:
@@ -228,26 +304,27 @@ func atualizar(delta: float) -> void:
     guarda.atacar(delta)
 ```
 
-**Confira:** O guarda para e golpeia enquanto o jogador está perto.
+**Confira:** compare as três primeiras linhas com as de `perseguir.gd`. São
+idênticas. Esta é a duplicação do passo 06, agora em objetos.
 
-## 17. Entrada na procura
+## 17 · Entrada na procura
+**Onde:** `aluno/procurar.gd`, função `entrar`
 
-**Local:** aluno/procurar.gd, função entrar
-
-1. Substitua a função entrar pelo trecho abaixo.
+**Faça:** fixe o destino da procura.
 
 ```gdscript
 func entrar() -> void:
     guarda.iniciar_procura()
 ```
 
-**Confira:** A procura guarda o último local onde o jogador foi visto.
+**Confira:** o destino é o último ponto onde o jogador foi visto. Se fosse
+recalculado a cada quadro, o guarda perseguiria alguém que não enxerga.
 
-## 18. Procura por quadro
+## 18 · Procura por quadro
+**Onde:** `aluno/procurar.gd`, função `atualizar`
 
-**Local:** aluno/procurar.gd, função atualizar
-
-1. Substitua a função atualizar pelo trecho abaixo.
+**Faça:** reavistou vai para `Perseguir`; procura esgotada volta a
+`Patrulhar`; nenhum dos dois, caminha.
 
 ```gdscript
 func atualizar(delta: float) -> void:
@@ -260,62 +337,73 @@ func atualizar(delta: float) -> void:
     guarda.procurar(delta)
 ```
 
-**Confira:** Reavistar leva a Perseguir. Terminar leva a Patrulhar.
+**Confira:** o ciclo fecha. Todo estado tem pelo menos um caminho de volta a
+`Patrulhar`.
 
-## 19. Etapa B em execução
+## 19 · Etapa B em execução
+**Onde:** Editor da Godot e janela do jogo
 
-**Local:** Editor da Godot e janela do jogo
+**Faça:** rode com F5, pressione 2 e, quando aparecer "Perseguir",
+pressione 3.
 
-1. Execute com F5. No jogo, pressione 2.
-2. Pressione 3 quando aparecer Perseguir.
+**Confira:** o rótulo passa a "Atacar", o círculo fica vermelho e a vida do
+jogador começa a cair de 8 em 8.
 
-**Confira:** O rótulo muda para Atacar e a vida começa a cair.
+## 20 · Ataque bloqueado pela parede
+**Onde:** Jogo, durante "Atacar"
 
-## 20. Ataque bloqueado pela parede
+**Faça:** pressione 4 e conte três segundos.
 
-**Local:** Jogo, durante Atacar
+**Confira:** a vida para de cair e o estado muda para "Procurar". Três
+segundos é `sem_visao()`; o guarda vai até onde viu o jogador pela última vez.
 
-1. Pressione 4 e aguarde três segundos.
+## 21 · Salvar a etapa B
+**Onde:** Terminal, dentro da pasta do projeto
 
-**Confira:** A vida fica em 100. O estado muda para Procurar.
+Um ponto de retorno antes de reorganizar a cena. Se o bloco C der errado,
+é para aqui que você volta.
 
-## 21. Salvar a etapa B
-
-**Local:** Terminal, dentro da pasta do projeto
-
-1. Registre sua implementação.
+**Faça:**
 
 ```
 git add -A
 git commit -m "Etapa B: estados"
 ```
 
-**Confira:** Seu histórico contém um ponto de retorno para B.
+**Confira:** `git log --oneline` mostra o seu commit no topo.
 
-## 22. O nó Combate
+---
 
-**Local:** cenas/jogo.tscn, dentro de Guarda/Controle
+# Bloco C · Hierarquia · passos 22 a 29
 
-1. Crie um Node chamado Combate.
-2. Anexe aluno/combate.gd.
+Perseguir e Atacar compartilham uma regra. Em vez de repeti-la, os dois
+passam a viver dentro de um estado maior que a executa por eles.
 
-**Confira:** Combate será um estado da máquina principal.
+**Ao fim do bloco:** a regra de perda de visão escrita uma única vez, e o
+mesmo comportamento de antes na tela.
 
-## 23. A máquina dentro de Combate
+## 22 · O nó Combate
+**Onde:** `cenas/jogo.tscn`, dentro de `Guarda/Controle`
 
-**Local:** cenas/jogo.tscn, dentro de Guarda/Controle/Combate
+**Faça:** crie um `Node` chamado `Combate` e anexe `aluno/combate.gd`.
 
-1. Crie um Node chamado Submaquina.
-2. Anexe aluno/maquina.gd.
+**Confira:** `Combate` é irmão de `Patrulhar` e `Procurar` — para a máquina
+de cima ele é um estado como qualquer outro.
 
-**Confira:** A hierarquia reutiliza o mesmo motor.
+## 23 · A máquina dentro de Combate
+**Onde:** `cenas/jogo.tscn`, dentro de `Guarda/Controle/Combate`
 
-## 24. Os filhos de Submaquina
+O mesmo `maquina.gd` do bloco B, hospedado por outro nó. Não há código novo.
 
-**Local:** Árvore da cena cenas/jogo.tscn
+**Faça:** crie um `Node` chamado `Submaquina` e anexe `aluno/maquina.gd`.
 
-1. Mova Perseguir e Atacar para dentro de Submaquina.
-2. Salve a cena.
+**Confira:** o nome precisa ser exatamente `Submaquina` — `combate.gd` o
+procura com `$Submaquina`.
+
+## 24 · Os filhos de Submaquina
+**Onde:** Árvore da cena `cenas/jogo.tscn`
+
+**Faça:** arraste `Perseguir` e `Atacar` para dentro de `Submaquina` e salve.
 
 ```
 Controle
@@ -327,13 +415,17 @@ Controle
             Atacar
 ```
 
-**Confira:** A árvore deve ficar como esta.
+**Confira:** a árvore está como acima.
 
-## 25. Entrada e saída de Combate
+> Não rode o jogo agora. `Patrulhar` ainda pede `trocar("Perseguir")`, e
+> `Perseguir` já não é filho de `Controle`. O passo 27 conserta isso.
 
-**Local:** aluno/combate.gd, funções entrar e sair
+## 25 · Entrada e saída de Combate
+**Onde:** `aluno/combate.gd`, funções `entrar` e `sair`
 
-1. Substitua as duas funções pelos trechos abaixo.
+Combate delega: ele não persegue nem ataca, ele liga e desliga quem faz isso.
+
+**Faça:** ao entrar, inicie a submáquina em `"Perseguir"`; ao sair, pare-a.
 
 ```gdscript
 func entrar() -> void:
@@ -343,13 +435,17 @@ func sair() -> void:
     submaquina.parar()
 ```
 
-**Confira:** Entrar inicia Perseguir. Sair encerra o filho atual.
+**Confira:** sem o `parar()`, `Perseguir` ou `Atacar` continuariam "ativos"
+depois de o guarda já ter voltado à rota.
 
-## 26. A regra comum de combate
+## 26 · A regra comum de combate
+**Onde:** `aluno/combate.gd`, função `atualizar`
 
-**Local:** aluno/combate.gd, função atualizar
+O passo decisivo da aula. A verificação vem **antes** de delegar — por isso o
+super-estado pode interromper o filho, seja ele qual for.
 
-1. Substitua a função atualizar pelo trecho abaixo.
+**Faça:** sem visão, troque para `Procurar` e saia; senão, atualize a
+submáquina.
 
 ```gdscript
 func atualizar(delta: float) -> void:
@@ -359,25 +455,28 @@ func atualizar(delta: float) -> void:
     submaquina.atualizar(delta)
 ```
 
-**Confira:** Combate verifica a perda de visão antes de atualizar o filho.
+**Confira:** `maquina` aqui é a máquina de **cima**, a de `Controle`. Dentro
+de `Perseguir` e `Atacar`, `maquina` passou a ser a `Submaquina`. Cada estado
+fala com a máquina que o hospeda — é isso que faz a hierarquia funcionar.
 
-## 27. O destino passa a ser Combate
+## 27 · O destino passa a ser Combate
+**Onde:** `aluno/patrulhar.gd` e `aluno/procurar.gd`
 
-**Local:** aluno/patrulhar.gd e aluno/procurar.gd
+Quem vê o jogador não decide mais se persegue ou ataca; entrega a decisão ao
+super-estado.
 
-1. Nos dois arquivos, troque o destino Perseguir por Combate.
+**Faça:** nos dois arquivos, troque o destino `"Perseguir"` por `"Combate"`.
 
 ```gdscript
 maquina.trocar("Combate")
 ```
 
-**Confira:** O combate começa por Perseguir dentro da submáquina.
+**Confira:** rode com F5 e pressione 2. O rótulo mostra "Combate/Perseguir".
 
-## 28. A repetição sai dos filhos
+## 28 · A repetição sai dos filhos
+**Onde:** `aluno/perseguir.gd` e `aluno/atacar.gd`
 
-**Local:** aluno/perseguir.gd e aluno/atacar.gd
-
-1. Apague o bloco abaixo dos dois arquivos.
+**Faça:** apague este bloco dos dois arquivos.
 
 ```gdscript
 if guarda.sem_visao():
@@ -385,42 +484,73 @@ if guarda.sem_visao():
     return
 ```
 
-**Confira:** A decisão de sair por perda de visão existe só em Combate.
+**Confira:** `perseguir.gd` e `atacar.gd` encolhem. Procure `sem_visao` em
+`aluno/` — deve restar uma ocorrência, em `combate.gd`. Era duas no passo 06.
 
-## 29. Hierarquia em execução
+## 29 · Hierarquia em execução
+**Onde:** Editor da Godot e janela do jogo
 
-**Local:** Editor da Godot e janela do jogo
+**Faça:** rode com F5. Pressione 2 e, ao ver "Combate/Perseguir", pressione 4
+e aguarde três segundos. Repita com 3, "Combate/Atacar" e 4.
 
-1. Execute com F5. Aperte 2; ao ver Perseguir, aperte 4.
-2. Repita com 3, Atacar e 4. Aguarde 3 s em cada teste.
+**Confira:** os dois sub-estados saem para "Procurar" — e nenhum dos dois tem
+uma linha sequer sobre perda de visão. A saída foi herdada de `Combate`.
 
-**Confira:** Perseguir e Atacar recebem a mesma saída para Procurar.
+---
 
-## 30. Verificação pronta
+# Entrega · passos 30 a 32
 
-**Local:** cenas/verificar.tscn
+## 30 · Verificação pronta
+**Onde:** `cenas/verificar.tscn`
 
-1. Abra a cena e pressione F6.
+**Faça:** abra a cena e pressione **F6** (F6 roda a cena aberta; F5 rodaria
+`jogo.tscn`). Aguarde cerca de trinta segundos.
 
-**Confira:** Etapa C deve terminar com 23/23 verificações.
+**Confira:** o resultado é "Etapa C — 23/23". Se disser "Etapa A", o nó
+`Controle` ainda está com `controle_enum.gd`; se disser "Etapa B", falta
+algum passo entre 22 e 28.
 
-## 31. Comparação da decisão
+## 31 · Comparação da decisão
+**Onde:** crie `docs/RESPOSTA.md`
 
-**Local:** Crie docs/RESPOSTA.md
+**Faça:** em um parágrafo, diga em quantos lugares a decisão "perdi a visão,
+vou procurar" aparece na sua etapa B e na sua etapa C, e o que aconteceria
+com cada uma delas ao acrescentar um quinto estado de combate.
 
-1. Explique onde a decisão de sair por perda de visão aparece em B e em C.
+**Confira:** os números são dois e um. O argumento é o custo de manter os
+dois em sincronia.
 
-**Confira:** B tem dois locais. C tem um, no estado Combate.
+## 32 · Entrega da atividade
+**Onde:** Terminal, dentro da pasta do projeto
 
-## 32. Entrega da atividade
-
-**Local:** Terminal, dentro da pasta do projeto
-
-1. Registre a etapa C e sua resposta.
+**Faça:**
 
 ```
 git add -A
 git commit -m "Etapa C: hierarquia"
 ```
 
-**Confira:** Entregue a pasta do repositório ou a URL indicada pelo docente.
+**Confira:** `git log --oneline` mostra os dois commits, B e C. Entregue a
+pasta do repositório ou a URL indicada pelo docente.
+
+---
+
+## Se algo der errado
+
+| Sintoma | Causa provável | O que fazer |
+|---|---|---|
+| "Could not find type Guarda / Maquina" | importação não terminou | feche e reabra o projeto |
+| Guarda parado, rótulo "Sem estado" | passos 09–11 incompletos | reveja `iniciar` e `atualizar` |
+| "Node not found: Perseguir" | passo 24 feito, 27 ainda não | troque o destino para `"Combate"` |
+| Rótulo mostra "Combate" e nada mais | `entrar()` de `combate.gd` vazio | passo 25 |
+| Guarda ataca alguém que sumiu | ordem das checagens invertida | teste `sem_visao()` primeiro |
+| Verificador diz "Etapa A" | nó `Controle` ainda com o script enum | passo 07 |
+
+Para voltar a um ponto de referência sem perder o que você fez:
+
+```
+git stash push -u
+git switch -c retomada-b etapa-b-padrao-state
+```
+
+Pare o jogo antes de trocar de branch. Use outro nome se `retomada-b` já existir.
