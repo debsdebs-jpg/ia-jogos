@@ -15,7 +15,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func preparar_caso(numero: int) -> void:
 	guarda.velocity = Vector2.ZERO
 	jogador.velocity = Vector2.ZERO
-	jogador.vida = 100
+	jogador.vida = 10
 	jogador.position = guarda.position
 	if numero == 1:
 		jogador.position = Vector2(1000, 570)

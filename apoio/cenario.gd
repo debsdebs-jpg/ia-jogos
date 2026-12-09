@@ -3,7 +3,7 @@ extends Node2D
 
 const PAREDES = [Rect2(32, 72, 1088, 16), Rect2(32, 616, 1088, 16),
 	Rect2(32, 72, 16, 560), Rect2(1104, 72, 16, 560),
-	Rect2(560, 260, 24, 180), Rect2(300, 420, 130, 24), Rect2(780, 240, 130, 24)]
+	Rect2(560, 260, 24, 180), Rect2(300, 420, 630, 24), Rect2(780, 240, 130, 24)]
 const ROTA = [Vector2(160, 140), Vector2(980, 140), Vector2(980, 520), Vector2(160, 520)]
 
 func _ready() -> void:

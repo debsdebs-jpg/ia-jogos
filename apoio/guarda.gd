@@ -2,12 +2,15 @@
 class_name Guarda
 extends CharacterBody2D
 
-var velocidade := 140.0
+var velocidade := 300.0
 var indice_rota := 0
 var recarga := 0.0
 var tempo_procura := 0.0
 var destino_procura := Vector2.ZERO
-@export var duracao_procura := 900.0
+@export var duracao_procura := 10.0
+@export var raio_chegada: float = 160.0
+var forca := Vector2.ZERO
+var forca_max := 600
 
 @onready var sensor = $Sensor
 @onready var controle = $Controle
@@ -20,9 +23,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	sensor.atualizar(delta)
-	velocity = Vector2.ZERO
 	controle.atualizar(delta)
+	var aceleracao = forca.limit_length(forca_max)
+	velocity = (velocity + aceleracao * delta).limit_length(velocidade)
 	move_and_slide()
+	
 
 func viu_jogador() -> bool:
 	return sensor.visivel
@@ -33,15 +38,15 @@ func sem_visao() -> bool:
 func perto_do_jogador() -> bool:
 	return global_position.distance_to(jogador.global_position) <= 56.0
 
-func patrulhar() -> void:
+func patrulhar(delta: float) -> void:
 	var destino: Vector2 = pontos[indice_rota].global_position
 	if global_position.distance_to(destino) < 12.0:
 		indice_rota = (indice_rota + 1) % pontos.size()
 		destino = pontos[indice_rota].global_position
-	mover_para(destino)
+	forca = mover_para(destino, delta)
 
-func perseguir() -> void:
-	mover_para(jogador.global_position)
+func perseguir(delta: float) -> void:
+	forca = mover_para(jogador.global_position, delta) 
 
 func preparar_ataque() -> void:
 	recarga = 0.0
@@ -52,7 +57,7 @@ func atacar(delta: float) -> void:
 	if recarga <= 0.0:
 		recarga = 0.8
 		if viu_jogador() and perto_do_jogador():
-			jogador.receber_dano(8)
+			jogador.receber_cura(8)
 
 func iniciar_procura() -> void:
 	destino_procura = sensor.ultima_posicao
@@ -63,7 +68,20 @@ func procura_terminou() -> bool:
 
 func procurar(delta: float) -> void:
 	tempo_procura += delta
-	mover_para(destino_procura)
+	forca = mover_para(destino_procura, delta)
 
-func mover_para(destino: Vector2) -> void:
-	velocity = global_position.direction_to(destino) * velocidade
+func mover_para(destino: Vector2, delta: float) -> Vector2:
+	var direcao = destino - self.global_position
+	var rapidez = self.velocidade
+	rapidez *= minf(direcao.length() / self.raio_chegada, 2)
+	var desejada = direcao.normalized() * rapidez
+	return desejada - self.velocity
+	
+	
+	#var direcao = destino - global_position
+	#if direcao.length() < 12.0:
+	#	velocity = Vector2.ZERO
+	#	return
+	#var desejada = direcao.normalized() * velocidade
+	#velocity = velocity.move_toward(desejada, 6000.0 * delta)
+	

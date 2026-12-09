@@ -29,7 +29,7 @@ func atualizar(delta: float) -> void:
 			elif not guarda.perto_do_jogador():
 				estado = Estado.ACOMPANHANDO
 		Estado.ACOMPANHANDO:
-			guarda.perseguir()
+			guarda.perseguir(delta)
 			if guarda.sem_visao():
 				guarda.iniciar_procura()
 				estado = Estado.PROCURAR
@@ -43,6 +43,6 @@ func atualizar(delta: float) -> void:
 			elif guarda.procura_terminou():
 				estado = Estado.VASCULHAR
 		Estado.VASCULHAR:
-			guarda.patrulhar()
+			guarda.patrulhar(delta)
 			if guarda.viu_jogador():
 				estado = Estado.ACOMPANHANDO

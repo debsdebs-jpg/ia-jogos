@@ -16,12 +16,12 @@ func _draw() -> void:
 		return
 	var nome: String = nome_do_estado(corpo.controle)
 	var cor := Color("64748b")
-	if nome.ends_with("Patrulhar"):
+	if nome.ends_with("Vasculhar"):
 		cor = Color("16a372")
-	elif nome.ends_with("Perseguir"):
+	elif nome.ends_with("Acompanhar"):
 		cor = Color("e3a000")
-	elif nome.ends_with("Atacar"):
-		cor = Color("dc3744")
+	elif nome.ends_with("Parado"):
+		cor = Color("a36f67ff")
 	elif nome.ends_with("Procurar"):
 		cor = Color("8554c9")
 	draw_circle(Vector2.ZERO, 15.0, cor)
@@ -33,7 +33,7 @@ func _draw() -> void:
 
 static func nome_do_estado(controle: Node) -> String:
 	if not controle is Maquina:
-		return ["Patrulhar", "Perseguir", "Atacar", "Procurar"][controle.estado]
+		return ["Vasculhar", "Acompanhar", "Parado", "Procurar"][controle.estado]
 	if controle.atual == null:
 		return "Sem estado"
 	if controle.atual.has_node("Submaquina"):
