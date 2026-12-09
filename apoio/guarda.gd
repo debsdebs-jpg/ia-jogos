@@ -2,11 +2,12 @@
 class_name Guarda
 extends CharacterBody2D
 
-var velocidade := 115.0
+var velocidade := 140.0
 var indice_rota := 0
 var recarga := 0.0
 var tempo_procura := 0.0
 var destino_procura := Vector2.ZERO
+@export var duracao_procura := 900.0
 
 @onready var sensor = $Sensor
 @onready var controle = $Controle
@@ -58,7 +59,7 @@ func iniciar_procura() -> void:
 	tempo_procura = 0.0
 
 func procura_terminou() -> bool:
-	return tempo_procura >= 4.0 or global_position.distance_to(destino_procura) < 14.0
+	return tempo_procura >= duracao_procura 
 
 func procurar(delta: float) -> void:
 	tempo_procura += delta

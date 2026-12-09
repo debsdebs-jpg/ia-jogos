@@ -16,6 +16,7 @@ func preparar_caso(numero: int) -> void:
 	guarda.velocity = Vector2.ZERO
 	jogador.velocity = Vector2.ZERO
 	jogador.vida = 100
+	jogador.position = guarda.position
 	if numero == 1:
 		jogador.position = Vector2(1000, 570)
 	else:
@@ -28,4 +29,4 @@ func preparar_caso(numero: int) -> void:
 			if Aparencia.nome_do_estado(guarda.controle).ends_with("Atacar"):
 				jogador.position = Vector2(600, 340)
 			else:
-				jogador.position = Vector2(650, 340)
+				jogador.position = Vector2(800, 340)

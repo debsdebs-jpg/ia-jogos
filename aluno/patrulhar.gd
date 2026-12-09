@@ -9,4 +9,7 @@ extends Estado
 ##
 ## No bloco C (passo 27) o destino desta troca muda de Perseguir para Combate.
 func atualizar(_delta: float) -> void:
-	pass
+	if guarda.viu_jogador():
+		maquina.trocar("Perseguir")
+		return
+	guarda.patrulhar()

@@ -9,10 +9,11 @@
 ##   2. a regra "perdi a visão de vista, vou procurar" aparece DUAS vezes,
 ##      em PERSEGUIR e em ATACAR. Guarde esse número: 2.
 ##      No bloco B ela continua em dois lugares. No bloco C vira um só.
+
 extends Node
 
-enum Estado { PATRULHAR, PERSEGUIR, ATACAR, PROCURAR }
-var estado := Estado.PATRULHAR
+enum Estado { VASCULHAR, ACOMPANHANDO, PARADO, PROCURAR }
+var estado := Estado.PARADO
 var guarda: Guarda
 
 func iniciar(contexto: Guarda) -> void:
@@ -20,28 +21,28 @@ func iniciar(contexto: Guarda) -> void:
 
 func atualizar(delta: float) -> void:
 	match estado:
-		Estado.PATRULHAR:
-			guarda.patrulhar()
-			if guarda.viu_jogador():
-				estado = Estado.PERSEGUIR
-		Estado.PERSEGUIR:
+		Estado.PARADO:
+			guarda.atacar(delta)
+			if guarda.sem_visao():
+				guarda.iniciar_procura()
+				estado = Estado.PROCURAR
+			elif not guarda.perto_do_jogador():
+				estado = Estado.ACOMPANHANDO
+		Estado.ACOMPANHANDO:
 			guarda.perseguir()
 			if guarda.sem_visao():
 				guarda.iniciar_procura()
 				estado = Estado.PROCURAR
 			elif guarda.perto_do_jogador():
 				guarda.preparar_ataque()
-				estado = Estado.ATACAR
-		Estado.ATACAR:
-			guarda.atacar(delta)
-			if guarda.sem_visao():
-				guarda.iniciar_procura()
-				estado = Estado.PROCURAR
-			elif not guarda.perto_do_jogador():
-				estado = Estado.PERSEGUIR
+				estado = Estado.PARADO
 		Estado.PROCURAR:
 			guarda.procurar(delta)
 			if guarda.viu_jogador():
-				estado = Estado.PERSEGUIR
+				estado = Estado.ACOMPANHANDO
 			elif guarda.procura_terminou():
-				estado = Estado.PATRULHAR
+				estado = Estado.VASCULHAR
+		Estado.VASCULHAR:
+			guarda.patrulhar()
+			if guarda.viu_jogador():
+				estado = Estado.ACOMPANHANDO

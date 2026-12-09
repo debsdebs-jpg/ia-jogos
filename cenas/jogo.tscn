@@ -1,106 +1,105 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3 uid="uid://0xt0lienvke3"]
 
-[ext_resource type="Script" path="res://apoio/laboratorio.gd" id="1"]
-[ext_resource type="Script" path="res://apoio/cenario.gd" id="2"]
-[ext_resource type="Script" path="res://apoio/jogador.gd" id="3"]
-[ext_resource type="Script" path="res://apoio/guarda.gd" id="4"]
-[ext_resource type="Script" path="res://apoio/sensor.gd" id="5"]
-[ext_resource type="Script" path="res://apoio/aparencia.gd" id="6"]
-[ext_resource type="Script" path="res://aluno/controle_enum.gd" id="7"]
-[ext_resource type="Script" path="res://aluno/patrulhar.gd" id="8"]
-[ext_resource type="Script" path="res://aluno/perseguir.gd" id="9"]
-[ext_resource type="Script" path="res://aluno/atacar.gd" id="10"]
-[ext_resource type="Script" path="res://aluno/procurar.gd" id="11"]
+[ext_resource type="Script" uid="uid://ct5gq4dmgwvdh" path="res://apoio/laboratorio.gd" id="1"]
+[ext_resource type="Script" uid="uid://b1lyfei52dsbj" path="res://apoio/cenario.gd" id="2"]
+[ext_resource type="Script" uid="uid://cxuqwhoib7og1" path="res://apoio/jogador.gd" id="3"]
+[ext_resource type="Script" uid="uid://ci0xdnvioq6gu" path="res://apoio/guarda.gd" id="4"]
+[ext_resource type="Script" uid="uid://chednf8omlwxx" path="res://apoio/sensor.gd" id="5"]
+[ext_resource type="Script" uid="uid://b08g0g3tg1k74" path="res://apoio/aparencia.gd" id="6"]
+[ext_resource type="Script" uid="uid://bnuuitx54sxbc" path="res://aluno/controle_enum.gd" id="7"]
+[ext_resource type="Script" uid="uid://bjy014f8ibquy" path="res://aluno/patrulhar.gd" id="8"]
+[ext_resource type="Script" uid="uid://clr2bihddwaek" path="res://aluno/perseguir.gd" id="9"]
+[ext_resource type="Script" uid="uid://cck3a6k1um1eq" path="res://aluno/atacar.gd" id="10"]
+[ext_resource type="Script" uid="uid://dvs5s86d7wiuc" path="res://aluno/procurar.gd" id="11"]
 
-[sub_resource type="CircleShape2D" id="guarda"]
-radius = 15.0
 [sub_resource type="CircleShape2D" id="jogador"]
 radius = 12.0
 
-[node name="Laboratorio" type="Node2D"]
+[sub_resource type="CircleShape2D" id="guarda"]
+radius = 15.0
+
+[node name="Laboratorio" type="Node2D" unique_id=997184133]
 script = ExtResource("1")
 
-[node name="Cenario" type="Node2D" parent="."]
+[node name="Cenario" type="Node2D" parent="." unique_id=516510355]
 script = ExtResource("2")
 
-[node name="Rota" type="Node2D" parent="."]
+[node name="Rota" type="Node2D" parent="." unique_id=37626087]
 
-[node name="P0" type="Marker2D" parent="Rota"]
+[node name="P0" type="Marker2D" parent="Rota" unique_id=18132475]
 position = Vector2(160, 140)
 
-[node name="P1" type="Marker2D" parent="Rota"]
+[node name="P1" type="Marker2D" parent="Rota" unique_id=1319338432]
 position = Vector2(980, 140)
 
-[node name="P2" type="Marker2D" parent="Rota"]
+[node name="P2" type="Marker2D" parent="Rota" unique_id=694558770]
 position = Vector2(980, 520)
 
-[node name="P3" type="Marker2D" parent="Rota"]
+[node name="P3" type="Marker2D" parent="Rota" unique_id=1540297972]
 position = Vector2(160, 520)
 
-[node name="Jogador" type="CharacterBody2D" parent="."]
-script = ExtResource("3")
-position = Vector2(480, 330)
-motion_mode = 1
+[node name="Jogador" type="CharacterBody2D" parent="." unique_id=100767613]
+position = Vector2(200, 190)
 collision_layer = 2
-collision_mask = 1
+motion_mode = 1
+script = ExtResource("3")
 
-[node name="Colisao" type="CollisionShape2D" parent="Jogador"]
+[node name="Colisao" type="CollisionShape2D" parent="Jogador" unique_id=910318003]
 shape = SubResource("jogador")
 
-[node name="Aparencia" type="Node2D" parent="Jogador"]
+[node name="Aparencia" type="Node2D" parent="Jogador" unique_id=1661900353]
 script = ExtResource("6")
 e_jogador = true
 
-[node name="Rotulo" type="Label" parent="Jogador/Aparencia"]
+[node name="Rotulo" type="Label" parent="Jogador/Aparencia" unique_id=861552437]
 offset_left = -140.0
 offset_top = 24.0
 offset_right = 140.0
 offset_bottom = 49.0
-horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.12, 0.17, 0.23, 1)
 theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
 
-[node name="Guarda" type="CharacterBody2D" parent="."]
-script = ExtResource("4")
+[node name="Guarda" type="CharacterBody2D" parent="." unique_id=991642825]
 position = Vector2(160, 140)
-motion_mode = 1
 collision_layer = 4
-collision_mask = 1
+motion_mode = 1
+script = ExtResource("4")
 
-[node name="Colisao" type="CollisionShape2D" parent="Guarda"]
+[node name="Colisao" type="CollisionShape2D" parent="Guarda" unique_id=327891440]
 shape = SubResource("guarda")
 
-[node name="Sensor" type="Node2D" parent="Guarda"]
+[node name="Sensor" type="Node2D" parent="Guarda" unique_id=686252152]
 script = ExtResource("5")
 
-[node name="Aparencia" type="Node2D" parent="Guarda"]
+[node name="Aparencia" type="Node2D" parent="Guarda" unique_id=1876784538]
 script = ExtResource("6")
 
-[node name="Rotulo" type="Label" parent="Guarda/Aparencia"]
+[node name="Rotulo" type="Label" parent="Guarda/Aparencia" unique_id=631032867]
 offset_left = -140.0
 offset_top = -45.0
 offset_right = 140.0
 offset_bottom = -20.0
-horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.12, 0.17, 0.23, 1)
 theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
 
-[node name="Controle" type="Node" parent="Guarda"]
+[node name="Controle" type="Node" parent="Guarda" unique_id=1872255782]
 script = ExtResource("7")
 
-[node name="Patrulhar" type="Node" parent="Guarda/Controle"]
+[node name="Vasculhar" type="Node" parent="Guarda/Controle" unique_id=1430260626]
 script = ExtResource("8")
 
-[node name="Procurar" type="Node" parent="Guarda/Controle"]
+[node name="Procurar" type="Node" parent="Guarda/Controle" unique_id=669222174]
 script = ExtResource("11")
 
-[node name="Perseguir" type="Node" parent="Guarda/Controle"]
+[node name="Acompanhando" type="Node" parent="Guarda/Controle" unique_id=93190311]
 script = ExtResource("9")
 
-[node name="Atacar" type="Node" parent="Guarda/Controle"]
+[node name="Parado" type="Node" parent="Guarda/Controle" unique_id=1324852648]
 script = ExtResource("10")
 
-[node name="Ajuda" type="Label" parent="."]
+[node name="Ajuda" type="Label" parent="." unique_id=656458076]
 offset_left = 48.0
 offset_top = 18.0
 offset_right = 1104.0

@@ -16,7 +16,10 @@ var atual: Estado
 ## máquina (`self`), e então entrar no estado chamado `primeiro`.
 ## Percorra os filhos com get_children().
 func iniciar(contexto: Guarda, primeiro: String = "Patrulhar") -> void:
-	pass
+	for estado in get_children():
+		estado.guarda = contexto
+		estado.maquina = self
+	trocar(primeiro)
 
 ## PASSO 10. A única porta de troca de estado. Todo mundo passa por aqui.
 ##
@@ -24,14 +27,21 @@ func iniciar(contexto: Guarda, primeiro: String = "Patrulhar") -> void:
 ## senão, sair() do atual antes de entrar() no novo.
 ## A ordem importa: sair primeiro, entrar depois.
 func trocar(nome: String) -> void:
-	pass
+	var proximo: Estado = get_node(nome)
+	if proximo == atual:
+		return
+	if atual != null:
+		atual.sair()
+	atual = proximo
+	atual.entrar()
 
 ## PASSO 11. Chamada a cada quadro pelo guarda.
 ##
 ## Faça: atualizar somente o estado atual. Os outros não rodam — é essa a
 ## economia da máquina de estados.
 func atualizar(delta: float) -> void:
-	pass
+	if atual != null:
+		atual.atualizar(delta)
 
 ## Pronto. Encerra o estado ativo sem entrar em outro.
 ## Combate usa isto no passo 25, ao sair.

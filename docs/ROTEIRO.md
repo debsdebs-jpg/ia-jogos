@@ -86,11 +86,11 @@ enum Estado { PATRULHAR, PERSEGUIR, ATACAR, PROCURAR }
 var estado := Estado.PATRULHAR
 
 func atualizar(delta: float) -> void:
-    match estado:
-        Estado.PATRULHAR:
-            guarda.patrulhar()
-            if guarda.viu_jogador():
-                estado = Estado.PERSEGUIR
+	match estado:
+		Estado.PATRULHAR:
+			guarda.patrulhar()
+			if guarda.viu_jogador():
+				estado = Estado.PERSEGUIR
 ```
 
 **Confira:** você consegue apontar, em cada ramo, qual linha é ação e qual
@@ -105,8 +105,8 @@ Este é o número que a aula inteira persegue. Anote-o.
 
 ```gdscript
 if guarda.sem_visao():
-    guarda.iniciar_procura()
-    estado = Estado.PROCURAR
+	guarda.iniciar_procura()
+	estado = Estado.PROCURAR
 ```
 
 **Confira:** dois ramos. Acrescentar um quinto estado de combate somaria um
@@ -153,13 +153,13 @@ var guarda: Guarda
 var maquina: Node
 
 func entrar() -> void:
-    pass
+	pass
 
 func atualizar(_delta: float) -> void:
-    pass
+	pass
 
 func sair() -> void:
-    pass
+	pass
 ```
 
 **Confira:** você sabe dizer por que `guarda.preparar_ataque()` vai em
@@ -176,10 +176,10 @@ entre no estado `primeiro`.
 
 ```gdscript
 func iniciar(contexto: Guarda, primeiro: String = "Patrulhar") -> void:
-    for estado in get_children():
-        estado.guarda = contexto
-        estado.maquina = self
-    trocar(primeiro)
+	for estado in get_children():
+		estado.guarda = contexto
+		estado.maquina = self
+	trocar(primeiro)
 ```
 
 **Confira:** `self` é a própria máquina — é assim que o filho consegue pedir
@@ -196,13 +196,13 @@ Toda troca do laboratório passa por esta função. Se `sair()` viesse depois de
 
 ```gdscript
 func trocar(nome: String) -> void:
-    var proximo: Estado = get_node(nome)
-    if proximo == atual:
-        return
-    if atual != null:
-        atual.sair()
-    atual = proximo
-    atual.entrar()
+	var proximo: Estado = get_node(nome)
+	if proximo == atual:
+		return
+	if atual != null:
+		atual.sair()
+	atual = proximo
+	atual.entrar()
 ```
 
 **Confira:** `nome` é o nome do nó na cena. Errar a grafia dá erro de nó não
@@ -215,8 +215,8 @@ encontrado, não comportamento estranho.
 
 ```gdscript
 func atualizar(delta: float) -> void:
-    if atual != null:
-        atual.atualizar(delta)
+	if atual != null:
+		atual.atualizar(delta)
 ```
 
 **Confira:** os outros três estados não rodam. É essa a economia da máquina
@@ -232,10 +232,10 @@ executa mais nada no quadro em que já trocou.
 
 ```gdscript
 func atualizar(_delta: float) -> void:
-    if guarda.viu_jogador():
-        maquina.trocar("Perseguir")
-        return
-    guarda.patrulhar()
+	if guarda.viu_jogador():
+		maquina.trocar("Perseguir")
+		return
+	guarda.patrulhar()
 ```
 
 **Confira:** o arquivo tem cinco linhas. Todo estado deste laboratório tem
@@ -260,13 +260,13 @@ nenhum dos dois, persegue.
 
 ```gdscript
 func atualizar(_delta: float) -> void:
-    if guarda.sem_visao():
-        maquina.trocar("Procurar")
-        return
-    if guarda.perto_do_jogador():
-        maquina.trocar("Atacar")
-        return
-    guarda.perseguir()
+	if guarda.sem_visao():
+		maquina.trocar("Procurar")
+		return
+	if guarda.perto_do_jogador():
+		maquina.trocar("Atacar")
+		return
+	guarda.perseguir()
 ```
 
 **Confira:** a ordem importa. Se a checagem de proximidade viesse primeiro, o
@@ -279,7 +279,7 @@ guarda atacaria um jogador que já sumiu atrás da parede.
 
 ```gdscript
 func entrar() -> void:
-    guarda.preparar_ataque()
+	guarda.preparar_ataque()
 ```
 
 **Confira:** em `entrar()`, porque é uma vez só. Em `atualizar()` a recarga
@@ -295,13 +295,13 @@ nenhum dos dois, golpeia.
 
 ```gdscript
 func atualizar(delta: float) -> void:
-    if guarda.sem_visao():
-        maquina.trocar("Procurar")
-        return
-    if not guarda.perto_do_jogador():
-        maquina.trocar("Perseguir")
-        return
-    guarda.atacar(delta)
+	if guarda.sem_visao():
+		maquina.trocar("Procurar")
+		return
+	if not guarda.perto_do_jogador():
+		maquina.trocar("Perseguir")
+		return
+	guarda.atacar(delta)
 ```
 
 **Confira:** compare as três primeiras linhas com as de `perseguir.gd`. São
@@ -314,7 +314,7 @@ idênticas. Esta é a duplicação do passo 06, agora em objetos.
 
 ```gdscript
 func entrar() -> void:
-    guarda.iniciar_procura()
+	guarda.iniciar_procura()
 ```
 
 **Confira:** o destino é o último ponto onde o jogador foi visto. Se fosse
@@ -328,13 +328,13 @@ recalculado a cada quadro, o guarda perseguiria alguém que não enxerga.
 
 ```gdscript
 func atualizar(delta: float) -> void:
-    if guarda.viu_jogador():
-        maquina.trocar("Perseguir")
-        return
-    if guarda.procura_terminou():
-        maquina.trocar("Patrulhar")
-        return
-    guarda.procurar(delta)
+	if guarda.viu_jogador():
+		maquina.trocar("Perseguir")
+		return
+	if guarda.procura_terminou():
+		maquina.trocar("Patrulhar")
+		return
+	guarda.procurar(delta)
 ```
 
 **Confira:** o ciclo fecha. Todo estado tem pelo menos um caminho de volta a
@@ -407,12 +407,12 @@ procura com `$Submaquina`.
 
 ```
 Controle
-    Patrulhar
-    Procurar
-    Combate
-        Submaquina
-            Perseguir
-            Atacar
+	Patrulhar
+	Procurar
+	Combate
+		Submaquina
+			Perseguir
+			Atacar
 ```
 
 **Confira:** a árvore está como acima.
@@ -429,10 +429,10 @@ Combate delega: ele não persegue nem ataca, ele liga e desliga quem faz isso.
 
 ```gdscript
 func entrar() -> void:
-    submaquina.iniciar(guarda, "Perseguir")
+	submaquina.iniciar(guarda, "Perseguir")
 
 func sair() -> void:
-    submaquina.parar()
+	submaquina.parar()
 ```
 
 **Confira:** sem o `parar()`, `Perseguir` ou `Atacar` continuariam "ativos"
@@ -449,10 +449,10 @@ submáquina.
 
 ```gdscript
 func atualizar(delta: float) -> void:
-    if guarda.sem_visao():
-        maquina.trocar("Procurar")
-        return
-    submaquina.atualizar(delta)
+	if guarda.sem_visao():
+		maquina.trocar("Procurar")
+		return
+	submaquina.atualizar(delta)
 ```
 
 **Confira:** `maquina` aqui é a máquina de **cima**, a de `Controle`. Dentro
@@ -480,8 +480,8 @@ maquina.trocar("Combate")
 
 ```gdscript
 if guarda.sem_visao():
-    maquina.trocar("Procurar")
-    return
+	maquina.trocar("Procurar")
+	return
 ```
 
 **Confira:** `perseguir.gd` e `atacar.gd` encolhem. Procure `sem_visao` em
