@@ -2,15 +2,16 @@
 class_name Guarda
 extends CharacterBody2D
 
-var velocidade := 300.0
+var velocidade := 900.0
 var indice_rota := 0
 var recarga := 0.0
 var tempo_procura := 0.0
 var destino_procura := Vector2.ZERO
 @export var duracao_procura := 10.0
-@export var raio_chegada: float = 160.0
+@export var raio_chegada: float = 800.0
+@export var raio_parada: float = 50.0
 var forca := Vector2.ZERO
-var forca_max := 600
+var forca_max := 900
 
 @onready var sensor = $Sensor
 @onready var controle = $Controle
@@ -22,10 +23,11 @@ func _ready() -> void:
 	controle.iniciar(self)
 
 func _physics_process(delta: float) -> void:
+	if forca != Vector2.ZERO:
+		var aceleracao = forca.limit_length(forca_max)
+		velocity = (velocity + aceleracao * delta).limit_length(velocidade)
 	sensor.atualizar(delta)
 	controle.atualizar(delta)
-	var aceleracao = forca.limit_length(forca_max)
-	velocity = (velocity + aceleracao * delta).limit_length(velocidade)
 	move_and_slide()
 	
 
@@ -73,10 +75,11 @@ func procurar(delta: float) -> void:
 func mover_para(destino: Vector2, delta: float) -> Vector2:
 	var direcao = destino - self.global_position
 	var rapidez = self.velocidade
-	rapidez *= minf(direcao.length() / self.raio_chegada, 2)
+	var distancia = direcao.length()
+	rapidez *= minf(distancia / self.raio_chegada, 1)
 	var desejada = direcao.normalized() * rapidez
 	return desejada - self.velocity
-	
+
 	
 	#var direcao = destino - global_position
 	#if direcao.length() < 12.0:

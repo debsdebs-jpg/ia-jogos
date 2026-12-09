@@ -15,7 +15,7 @@ var atual: Estado
 ## Faça: dar a cada nó filho o contexto (`contexto`) e uma referência a esta
 ## máquina (`self`), e então entrar no estado chamado `primeiro`.
 ## Percorra os filhos com get_children().
-func iniciar(contexto: Guarda, primeiro: String = "Patrulhar") -> void:
+func iniciar(contexto: Guarda, primeiro: String = "Acompanhar") -> void:
 	for estado in get_children():
 		estado.guarda = contexto
 		estado.maquina = self
